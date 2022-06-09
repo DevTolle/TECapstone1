@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using System.IO;
+using Capstone;
 
 namespace Capstone.Classes
 {
@@ -16,5 +18,21 @@ namespace Capstone.Classes
         // These files should be read from / written to in the DataDirectory
         private const string CateringFileName = @"cateringsystem.csv";
         private const string ReportFileName = @"totalsales.txt";
+        public string filePath = @"C:\Catering\cateringsystem.csv";
+        
+        public List<string> ImportFromCSV(string filePath)
+        {
+            List<string> inventory = new List<string>();
+            using (StreamReader reader = new StreamReader(filePath))
+            {
+                while (!reader.EndOfStream)
+                {
+                    string line = reader.ReadLine();
+                    inventory.Add(line);
+                }         
+            }
+            return inventory;
+        } 
+
     }
 }

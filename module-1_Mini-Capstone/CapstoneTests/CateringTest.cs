@@ -10,7 +10,7 @@ namespace CapstoneTests
         public void YourTestGoesHere()
         {
             // Arrange 
-            CateringSystem catering = new CateringSystem();
+            CateringManager catering = new CateringManager();
 
             // Act
 

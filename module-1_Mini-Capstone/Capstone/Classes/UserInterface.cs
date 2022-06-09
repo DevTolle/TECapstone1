@@ -23,7 +23,7 @@ namespace Capstone.Classes
         public void RunMainMenu()
         {
             bool done = false;
-            List<string> inventory = access.ImportFromCSV(@"C:\Catering\cateringsystem.csv");
+            List<CateringItem> inventory = access.ImportFromCSV(@"C:\Catering\cateringsystem.csv");
 
             while (!done)
             {
@@ -32,12 +32,13 @@ namespace Capstone.Classes
                 Console.WriteLine("(2) Order");
 
                 Console.WriteLine("(3) Quit");
+                Console.WriteLine();
                 string userOption = Console.ReadLine();
                 if (userOption == "1")
                 {
-                    for (int i = 0; i < inventory.Count; i++)
+                    foreach (CateringItem app in inventory)
                     {
-                        Console.WriteLine(inventory[i]);
+                        Console.WriteLine(app);
                     }
                     Console.WriteLine();
                 }
@@ -65,26 +66,19 @@ namespace Capstone.Classes
                     else if (userOption2 == "2")
                     {
                         // Call method to Order Items
+                        Console.WriteLine("Please enter the Product ID for the product you'd like to order.");
+                        string productIDInput = Console.ReadLine();
+                        Console.WriteLine("Please enter the quantity of product you'd like to order.");
+                        string quantityInput = Console.ReadLine();
+                        catering.OrderItem(productIDInput, quantityInput, inventory);
                     }
 
                     else if (userOption2 == "3")
                     {
                         // Complete the transaction
                     }
-
-
                     /*
-                    string stringInventory = inventory.ToString();
-                    string[] arrayInventory = stringInventory.Split("|");
-                    string classID = arrayInventory[0];
-                    string productID = arrayInventory[1];
-                    string productName = arrayInventory[2];
-                    decimal price = decimal.Parse(arrayInventory[3]);
-
-                    Console.WriteLine("Please enter the Product ID for the product you'd like to order.");
-                    string productIDInput = Console.ReadLine();
-                    Console.WriteLine("Please enter the quantity of product you'd like to order.");
-                    string quantityInput = Console.ReadLine();
+                    
                     */
                 }
                 else if (userOption == "3")

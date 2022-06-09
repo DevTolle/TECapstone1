@@ -14,11 +14,16 @@ namespace Capstone.Classes
     /// </remarks>
     public abstract class CateringItem
     {
-        public string ProductName { get; private set; }
-        public decimal ProductPrice { get; private set; }
+
+        public string ClassID { get; set; }
         public string Id { get; set; }
-        public int Quantity { get; set; }
+        public string ProductName { get; set; }
+        public decimal ProductPrice { get; set; }
         
+
+       
+
+
 
     }
 }

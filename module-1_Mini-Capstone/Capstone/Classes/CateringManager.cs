@@ -10,6 +10,7 @@ namespace Capstone.Classes
     public class CateringManager
     {
         public decimal currentBalance { get; private set; } = 0;
+        public decimal SubTotal { get; set; } = 0;
 
         private readonly List<CateringItem> items = new List<CateringItem>();
         
@@ -28,14 +29,28 @@ namespace Capstone.Classes
 
 
 
-        public void OrderItem(string productID, int quantity)
+        public void OrderItem(string productID, string quantity, List<CateringItem> items)
         {
-
-
-            for (int i = 0; i < 0; i++)
+            bool idFound = false;
+            int quantityInt = int.Parse(quantity);
+            foreach (CateringItem item in items)
             {
-
+                if (productID == item.Id )
+                {
+                    decimal totalPrice = item.ProductPrice * quantityInt;
+                    SubTotal += totalPrice;
+                    idFound = true;
+                }
             }
+            if (SubTotal > 0 && idFound == true)
+            {
+                Console.WriteLine($"Your current subtotal is {SubTotal}");
+            }
+            else
+            {
+                Console.WriteLine("That product ID doesn't exist, please try again.");
+            }
+            
         }
 
 

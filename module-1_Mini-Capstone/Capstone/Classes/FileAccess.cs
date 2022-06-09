@@ -20,16 +20,21 @@ namespace Capstone.Classes
         private const string ReportFileName = @"totalsales.txt";
         public string filePath = @"C:\Catering\cateringsystem.csv";
         
-        public List<string> ImportFromCSV(string filePath)
+        public List<CateringItem> ImportFromCSV(string filePath)
         {
-            List<string> inventory = new List<string>();
+            List<CateringItem> inventory = new List<CateringItem>();
             using (StreamReader reader = new StreamReader(filePath))
             {
                 while (!reader.EndOfStream)
                 {
                     string line = reader.ReadLine();
-                    inventory.Add(line);
-                }         
+                    string[] arrayInventory = line.Split("|");
+                    string classID = arrayInventory[0];
+                    string productID = arrayInventory[1];
+                    string productName = arrayInventory[2];
+                    decimal price = decimal.Parse(arrayInventory[3]);
+                    inventory.Add(new Appetizer(classID, productID, productName, price));
+                }
             }
             return inventory;
         } 

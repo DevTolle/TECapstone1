@@ -19,6 +19,20 @@ namespace Capstone.Classes
         public string Id { get; set; }
         public string ProductName { get; set; }
         public decimal ProductPrice { get; set; }
+        public int ItemInventory { get; set; } = 10;
+        public bool SoldOut
+        {
+            get
+            {
+                if (ItemInventory == 0)
+                {
+                    return true;
+                } else
+                {
+                    return false;
+                }
+            }
+        }
         
 
        

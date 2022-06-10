@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using System.IO;
 
 namespace Capstone.Classes
 {
@@ -9,51 +10,127 @@ namespace Capstone.Classes
     /// </summary>
     public class CateringManager
     {
-        public decimal currentBalance { get; private set; } = 0;
-        public decimal SubTotal { get; set; } = 0;
-
-        private readonly List<CateringItem> items = new List<CateringItem>();
+        public decimal CurrentBalance { get; private set; } = 0;
+        public decimal ItemSubTotal { get; set; } = 0;
+        public decimal PurchaseSubTotal { get; set; } = 0;
         
-        public void AddMoney (decimal depositAmount)
+        public List<CateringItem> items = new List<CateringItem>();
+
+        public List<string> receipt = new List<string>();
+
+        WriteToLog logger = new WriteToLog();
+
+        public decimal AddMoney(decimal depositAmount)
         {
-                if (depositAmount + currentBalance > 1000)
-                {
-                    Console.WriteLine("Your balance cannot exceed $1,000.00.");
-                }
+            if (depositAmount + CurrentBalance > 1000)
+            {
+                Console.WriteLine("Your balance cannot exceed $1,000.00.");
+            }
 
-                else
-                {
-                    currentBalance += depositAmount;
-                }
+            else
+            {
+                CurrentBalance += depositAmount;
+                logger.WriteLogFileAddMoney(depositAmount, CurrentBalance);
+            }
+            return CurrentBalance;
         }
-
-
 
         public void OrderItem(string productID, string quantity, List<CateringItem> items)
         {
-            bool idFound = false;
-            int quantityInt = int.Parse(quantity);
-            foreach (CateringItem item in items)
+            try
             {
-                if (productID == item.Id )
+                bool idFound = false;
+                decimal totalPrice = 0;
+                int quantityInt = int.Parse(quantity);
+                foreach (CateringItem item in items)
                 {
-                    decimal totalPrice = item.ProductPrice * quantityInt;
-                    SubTotal += totalPrice;
-                    idFound = true;
+                    if (CurrentBalance > 0)
+                    {
+                        if (productID == item.Id)
+                        {
+
+                            if (quantityInt > item.ItemInventory)
+                            {
+                                if (item.ItemInventory == 0)
+                                {
+                                    Console.WriteLine("Sorry, this item is sold out.");
+                                }
+                                else
+                                {
+                                    Console.WriteLine($"Sorry, you can only order 10 of each item. We currently have {item.ItemInventory} in stock.");
+                                }
+                                return;
+                            }
+                            totalPrice = item.ProductPrice * quantityInt;
+                            ItemSubTotal += totalPrice;
+                            PurchaseSubTotal += ItemSubTotal;
+                            idFound = true;
+                            if (CurrentBalance < ItemSubTotal)
+                            {
+                                Console.WriteLine("Insufficient Funds: Please add money then try again.");
+                                return;
+                            }
+                            CurrentBalance -= ItemSubTotal;
+                            item.ItemInventory -= quantityInt;
+                            receipt.Add($"{quantityInt.ToString().PadRight(5)} {item.ClassID.ToString().PadRight(10)} {item.ProductName.ToString().PadRight(15)} {item.ProductPrice.ToString("C").PadRight(10)} {ItemSubTotal.ToString("C")}");
+                            logger.WriteLogFileOrderItem(quantityInt, item.ProductName, productID, ItemSubTotal, CurrentBalance);
+                        }
+                    }
+                    else
+                    {
+                        Console.WriteLine("Insufficient Funds: Please add money then try again.");
+                        return;
+                    }
+                }
+                if (ItemSubTotal > 0 && idFound == true)
+                {
+                    Console.WriteLine($"The cost of your selection is {ItemSubTotal.ToString("C")}");
+                    
+                    ItemSubTotal = 0;
+
+                    Console.WriteLine($"Your current subtotal is {PurchaseSubTotal.ToString("C")}");
+                    Console.WriteLine($"Your new balance is {CurrentBalance.ToString("C")}");
+                    Console.WriteLine();
+                }
+                else
+                {
+                    Console.WriteLine("That product ID doesn't exist, please try again.");
                 }
             }
-            if (SubTotal > 0 && idFound == true)
+            catch (FormatException)
             {
-                Console.WriteLine($"Your current subtotal is {SubTotal}");
+                Console.WriteLine("You didn't type in a number, please try again.");
             }
-            else
+            catch (IOException ex)
             {
-                Console.WriteLine("That product ID doesn't exist, please try again.");
+                Console.WriteLine(ex.Message);
             }
-            
+
         }
 
-
+        public void CompleteTransaction()
+        {
+            if (CurrentBalance == 0)
+            {
+                Console.WriteLine("Sorry, cannot complete transaction.");
+                return;
+            }
+         
+            else
+            {
+                foreach (string item in receipt)
+                {
+                    Console.WriteLine(item);
+                }
+                Console.WriteLine();
+                Console.WriteLine("Total: " + PurchaseSubTotal.ToString("C"));
+                Console.WriteLine();
+                Console.WriteLine($"Your change is {CurrentBalance.ToString("C")}");
+                Console.WriteLine();
+                logger.WriteLogFileCompleteTransaction(CurrentBalance);
+                CurrentBalance = 0;
+            }
+        }
 
     }
 }

@@ -23,6 +23,7 @@ namespace Capstone.Classes
         public List<CateringItem> ImportFromCSV(string filePath)
         {
             List<CateringItem> inventory = new List<CateringItem>();
+            int itemInventory = 10;
             using (StreamReader reader = new StreamReader(filePath))
             {
                 while (!reader.EndOfStream)
@@ -33,9 +34,32 @@ namespace Capstone.Classes
                     string productID = arrayInventory[1];
                     string productName = arrayInventory[2];
                     decimal price = decimal.Parse(arrayInventory[3]);
-                    inventory.Add(new Appetizer(classID, productID, productName, price));
+                   
+
+                    if (classID == "A")
+                    {
+                        classID = "Appetizer";
+                        inventory.Add(new Appetizer(classID, productID, productName, price, itemInventory));
+                    }
+
+                    else if (classID == "B")
+                    {
+                        classID = "Beverage";
+                        inventory.Add(new Beverage(classID, productID, productName, price, itemInventory));
+                    }
+                    else if (classID == "E")
+                    {
+                        classID = "Entree";
+                        inventory.Add(new Entree(classID, productID, productName, price, itemInventory));
+                    }
+                    else if (classID == "D")
+                    {
+                        classID = "Dessert";
+                        inventory.Add(new Dessert(classID, productID, productName, price, itemInventory));
+                    }
+                    
                 }
-            }
+            } 
             return inventory;
         } 
 
